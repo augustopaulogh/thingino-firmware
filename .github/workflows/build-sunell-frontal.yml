@@ -1,0 +1,32 @@
+name: build-sunell-frontal
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/themactep/thingino-builder-image:latest
+      options: --user root
+    env:
+      BOARD: sunell_ws-n150_t31x_gc4653_eth
+      FORCE_UNSAFE_CONFIGURE: 1
+      TERM: linux
+    steps:
+      - name: Install GNU install (workaround)
+        run: update-alternatives --install /usr/bin/install install /usr/bin/gnuinstall 100 || true
+      - uses: actions/checkout@v5
+        with:
+          submodules: 'true'
+          fetch-depth: 1
+      - name: Build firmware
+        run: make fast WORKFLOW=1
+      - name: List images
+        if: always()
+        run: find output -path '*images*' -maxdepth 5 -type f | head -50 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thingino-sunell-frontal
+          path: |
+            output/**/images/thingino-*.bin
+            output/**/images/*.sha256sum
+            output/**/images/u-boot*.bin
