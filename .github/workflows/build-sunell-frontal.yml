@@ -19,7 +19,9 @@ jobs:
           submodules: 'true'
           fetch-depth: 1
       - name: Build firmware
-        run: make fast WORKFLOW=1
+        run: |
+          git config --global --add safe.directory '*'
+          make fast WORKFLOW=1
       - name: List images
         if: always()
         run: find output -path '*images*' -maxdepth 5 -type f | head -50 || true
